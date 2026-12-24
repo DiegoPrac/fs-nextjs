@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@layer base {
+  body { @apply bg-stone-50 text-stone-800 leading-relaxed; }
+  h1 { @apply font-serif text-4xl md:text-5xl tracking-tight mb-6; }
+  h2 { @apply text-2xl font-serif mt-6 mb-3; }
+  a { @apply text-teal-900 hover:underline underline-offset-4; }
+  button { @apply bg-teal-900 text-white px-4 py-2 rounded-full cursor-pointer hover:bg-teal-700 disabled:opacity-60; }
+  input { @apply block bg-white rounded-lg border border-stone-300 w-full py-2 px-3 focus:outline-teal-700; }
+  article, section { @apply bg-white border border-stone-200 rounded-2xl p-6 mb-5 wrap-anywhere; }
+  li { @apply border-b border-stone-200 py-4 last:border-0; }
+  p { @apply mb-3; }
+}

@@ -1,22 +1,59 @@
-name: Generate initial lockfile and Drizzle migration
+name: End-to-End Tests
+
 on:
   push:
-    branches: [main]
-permissions:
-  contents: write
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
 jobs:
-  generate:
+  test:
+    timeout-minutes: 60
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: runner
+          POSTGRES_PASSWORD: ci_only
+          POSTGRES_DB: folio_test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U runner" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://runner:ci_only@127.0.0.1:5432/folio_test
+      NEXTAUTH_URL: http://localhost:3000
+      AUTH_TRUST_HOST: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm install --ignore-scripts
-      - run: npm run db:generate
-      - run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json drizzle/
-          git commit -m "Lock npm dependencies and record initial PostgreSQL migration"
-          git push
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Set up isolated environment
+        run: |
+          echo "NEXTAUTH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "ENABLE_TEST_ROUTES=true" > .env.test
+      - run: npm run db:migrate
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Run Playwright tests
+        run: npm run test:e2e -- --reporter=list,html
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
