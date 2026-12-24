@@ -1,0 +1,35 @@
+{
+  "name": "folio-next",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
+  },
+  "dependencies": {
+    "next": "^16.2.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "next-auth": "5.0.0-beta.30",
+    "bcryptjs": "^3",
+    "drizzle-orm": "^0.45.1",
+    "postgres": "^3.4.7",
+    "react-markdown": "^10"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@playwright/test": "^1.58.0",
+    "typescript": "~5.9.3",
+    "drizzle-kit": "^0.31.9",
+    "dotenv": "^17",
+    "tailwindcss": "^4",
+    "@tailwindcss/postcss": "^4"
+  }
+}
